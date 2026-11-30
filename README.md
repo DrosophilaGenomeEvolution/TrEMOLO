@@ -21,25 +21,45 @@ some scientific results. Use a fresh output directory.
 ## Quick start
 
 Prerequisites: a Linux x86_64 machine with Singularity (or Apptainer) installed,
-Git, and access to the input/output directories. Building the image below needs
-administrator privileges and Internet access to download dependencies. Once a
-current image is available, running analyses does not need `sudo`.
+Git, and access to the input/output directories.
+
+### 1. Clone TrEMOLO
+
+Open a terminal in the directory where you want to keep the `TrEMOLO/` folder
+and the container image. If you already have the checkout, start in its parent
+directory and skip the clone command.
+
+```bash
+git clone https://github.com/DrosophilaGenomeEvolution/TrEMOLO.git
+```
+
+Stay in this directory for the next two steps.
+
+### 2. Build the container image
 
 Use an image built from the current [Singularity recipe](Singularity).
 The local development image is named `TrEMOLO-3.simg`; that filename
 alone does not establish its version. The old 2.5.4b download is a legacy image
-and is not the recommended environment for this beta.
+and is not the recommended environment for this beta. If you already have a
+current `TrEMOLO-3.simg` in this directory, skip to step 3.
 
-The commands below run **from the directory containing the TrEMOLO checkout
-and the image**. They use the bundled small fixture. Start with a fresh
-`work_v3_test` directory; do not remove an existing analysis to rerun it.
+> [!WARNING]
+> Building the image with the command below requires root privileges through
+> `sudo` and Internet access to download dependencies. If you cannot use `sudo`
+> on your cluster, ask your administrator for a current image. Running TrEMOLO
+> with an existing image does not require `sudo`.
 
 ```bash
-git clone https://github.com/DrosophilaGenomeEvolution/TrEMOLO.git
-# If the checkout already exists, use it instead of cloning again.
-# Build only if you do not already have a current image:
 sudo singularity build TrEMOLO-3.simg TrEMOLO/Singularity
+```
 
+### 3. Run the bundled example
+
+Run the commands below from the directory containing `TrEMOLO/` and
+`TrEMOLO-3.simg`. Start with a fresh `work_v3_test` directory and keep any
+existing analysis outputs.
+
+```bash
 singularity exec TrEMOLO-3.simg python3 TrEMOLO/lib/python/tremolo_version.py
 singularity exec TrEMOLO-3.simg snakemake \
   --snakefile TrEMOLO/workflow/Snakefile \
@@ -336,3 +356,5 @@ Invasion of Drosophila Genomes Using the Single-Molecule Sequencing Technology
 from Oxford Nanopore**, Cells 9, 1776 (2020),
 [doi:10.3390/cells9081776](https://doi.org/10.3390/cells9081776).
 [Paper datasets](https://dataverse.ird.fr/dataverse/tremolo_data).
+
+✨ The developer reviewed and verified the AI-generated portions of this project.
