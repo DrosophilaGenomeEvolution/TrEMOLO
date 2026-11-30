@@ -120,7 +120,7 @@ file = open(args.vcf_file, "r")
 #file out
 file_fasta  = open(args.fasta_out, "w")
 
-type_list   = args.type.split(",")#NOT KEEP THIS
+type_list   = {item.strip().strip("<>") for item in args.type.split(",")}
 chrom_list  = args.chrom
 min_len_seq = args.min_len_seq
 max_len_seq = args.max_len_seq
@@ -195,7 +195,7 @@ if line :
                         seq_NN = re.search("^[N]+$", seq)#Not keep sequence contains N (pptional)
                         seq    = seq.replace("N", "A")#replace
 
-                    condition = seq != None and (not seq_NN or keep_seq_N) and min_len_seq < len(seq) and type_v not in type_list and ( (max_len_seq != -1 and len(seq) <= max_len_seq) or (max_len_seq == -1) )
+                    condition = seq != None and (not seq_NN or keep_seq_N) and min_len_seq < len(seq) and type_v.strip("<>") not in type_list and ( (max_len_seq != -1 and len(seq) <= max_len_seq) or (max_len_seq == -1) )
                     if regex_in_list(chrom, chrom_list) and condition :
                         #EXEMPLE  FORMAT
                         #2R:<INS>:1:190:sniffles.INS.2:1:PRECISE
@@ -236,7 +236,7 @@ if line :
                             seq_NN = re.search("^[N]+$", seq)#Not keep sequence contains N (pptional)
                             seq    = seq.replace("N", "A")#replace
                         
-                            condition = seq != None and (not seq_NN or keep_seq_N) and min_len_seq < len(seq) and type_v not in type_list and ( (max_len_seq != -1 and len(seq) <= max_len_seq) or (max_len_seq == -1) )
+                            condition = seq != None and (not seq_NN or keep_seq_N) and min_len_seq < len(seq) and type_v.strip("<>") not in type_list and ( (max_len_seq != -1 and len(seq) <= max_len_seq) or (max_len_seq == -1) )
                             if regex_in_list(chrom, chrom_list) and condition :
                                 #EXEMPLE  FORMAT
                                 #2R:<INS>:1:190:svim.INS.2:1:PRECISE
@@ -265,17 +265,24 @@ if line :
                     
                     type_v  = re.search("SVTYPE=([A-Z]+)", spl[7]).group(1)
 
-                    if type_v in "INS":
+                    if type_v == "INS":
                         seq     = spl[4]
-                    elif type_v in "DEL":
-                        seq     = spl[3]
+                    elif type_v == "DEL" and not spl[4].startswith("<"):
+                        seq = spl[3]
+                        declared = re.search(r"(?:^|;)SVLEN=(-?\d+)(?:;|$)", spl[7].strip())
+                        length = abs(int(declared.group(1))) if declared else int(end) - int(start)
+                        if len(seq) == length + len(spl[4]) and seq.startswith(spl[4]):
+                            seq = seq[len(spl[4]):]
+                        if len(seq) != length or not re.fullmatch("[ACGTURYKMSWBDHVNacgturykmswbdhvn]+", seq):
+                            seq = ""
 
                     #seq     = spl[4]
                     #seq    = spl[7].split(";")[-2].split("=")[1]
                     seq_NN = re.search("^[N]+$", seq)#Not keep sequence contains N (pptional)
-                    seq    = seq.replace("N", "A")#replace
+                    if type_v == "INS":
+                        seq = seq.replace("N", "A")
 
-                    condition = seq != None and (not seq_NN or keep_seq_N) and min_len_seq < len(seq) and type_v not in type_list and ( (max_len_seq != -1 and len(seq) <= max_len_seq) or (max_len_seq == -1) )
+                    condition = seq != None and (not seq_NN or keep_seq_N) and min_len_seq < len(seq) and type_v.strip("<>") not in type_list and ( (max_len_seq != -1 and len(seq) <= max_len_seq) or (max_len_seq == -1) )
                     if regex_in_list(chrom, chrom_list) and condition :
                         #EXEMPLE  FORMAT
                         #2R:<INS>:1:190:sniffles.INS.2:1:PRECISE

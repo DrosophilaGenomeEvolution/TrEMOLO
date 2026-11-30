@@ -96,6 +96,22 @@ class SnifflesTests(unittest.TestCase):
             self.assertEqual(args.observed_genome.read_text(), ">chr1\n" + "A" * 10 + "ACGN" + "A" * 20 + "\n")
             self.assertIn("chr1\t10\t14\troo|" + identifier, args.observed_public_bed.read_text())
 
+    def test_legacy_and_modern_deletions_share_filter_and_anchor_semantics(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "output.fa"
+            for caller, version, support in (("sniffles1", "4.1", "RE"), ("sniffles2", "4.2", "SUPPORT")):
+                record = self.row(identifier="d", ref="ACCCC", alt="A",
+                                  info=f"PRECISE;SVTYPE=DEL;END=14;SVLEN=-4;{support}=2")
+                path = root / "input.vcf"
+                path.write_text(f"##fileformat=VCFv{version}\n" + record)
+                cmd = [sys.executable, str(ROOT / "lib/python/parsing/get_seq_vcf.py"),
+                       "--caller", caller, "-c", ".", "-m", "0", str(path), str(output)]
+                subprocess.run(cmd, check=True, capture_output=True)
+                self.assertEqual(output.read_text(), "")
+                subprocess.run(cmd + ["-t", "INS"], check=True, capture_output=True)
+                self.assertEqual(output.read_text().splitlines()[1], "CCCC")
+
     def test_deletion_and_symbolic_alleles(self):
         with tempfile.TemporaryDirectory() as directory:
             path = self.fixture(Path(directory), self.row(identifier="DEL.1", ref="AACGN", alt="A",

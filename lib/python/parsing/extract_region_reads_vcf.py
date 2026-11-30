@@ -129,7 +129,7 @@ if args.id_sv:
 file = open(args.vcf_file, "r")
 
 #regexInList(chrom, chromList)
-typeList   = args.type.split(",")#NOT KEEP THIS
+typeList   = {item.strip().strip("<>") for item in args.type.split(",")}
 chromList  = args.chrom
 
 print("[" + str(sys.argv[0]) + "]", "exclude type : ", typeList)
@@ -178,7 +178,7 @@ while line:
 
         if listId == None or (ID in listId) :
 
-            if typeV[0] == "<" and typeV not in typeList and regexInList(chrom, chromList) and expEnd != None and expRName != None :
+            if typeV[0] == "<" and typeV.strip("<>") not in typeList and regexInList(chrom, chromList) and expEnd != None and expRName != None :
                 end   = expEnd.group(1)
                 rname = expRName.group(1)
 

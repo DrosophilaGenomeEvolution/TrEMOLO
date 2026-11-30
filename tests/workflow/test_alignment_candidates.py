@@ -127,7 +127,10 @@ class AlignmentExtractionTests(unittest.TestCase):
                 output.write(read)
             pysam.index(str(bam))
             qseqid = 'chr1:<INS>:20:20:sniffles.INS.1:1:PRECISE'
-            (root / 'variants').write_text('chr1\t20\t20\t{}\t40\t{}\n'.format(qseqid, 'T' * 40))
+            deletion = 'chr1:<DEL>:20:60:sniffles.DEL.2:1:PRECISE'
+            (root / 'variants').write_text(
+                f'chr1\t20\t20\t{qseqid}\t40\t' + 'T' * 40 + '\n' +
+                f'chr1\t20\t60\t{deletion}\t40\t' + 'G' * 40 + '\n')
             result = subprocess.run([sys.executable, str(ROOT / 'lib/python/parsing/parse_bam_found_ins.py'),
                                      '--insertion-fasta', str(root / 'insertions'), '--provenance', str(root / 'provenance.tsv'), str(bam), str(root / 'variants')],
                                     capture_output=True, text=True)
@@ -136,6 +139,11 @@ class AlignmentExtractionTests(unittest.TestCase):
             self.assertIn(f'{qseqid}:0\tsniffles.INS.1\t.\tvcf_reported', (root / 'provenance.tsv').read_text())
             self.assertEqual((root / 'insertions').read_text(), '>' + qseqid + ':1\n' + 'C' * 40 + '\n>' + qseqid + ':0\n' + 'T' * 40 + '\n')
             self.assertIn('A' * 5 + 'T' * 5 + 'C' * 40 + 'G' * 5, result.stdout)
+            self.assertIn('>' + deletion + ':0\n' + 'G' * 40, result.stdout)
+            self.assertNotIn(deletion + ':1', result.stdout)
+            records = (root / 'provenance.tsv').read_text().splitlines()
+            self.assertEqual([row.split('\t')[2:4] for row in records if deletion in row],
+                             [['.', 'vcf_reported']])
 
     def run_extraction(self, root, records, threads=2, no_clipped=False, chunk_size=0, extra=()):
         bam = root / 'input.bam'

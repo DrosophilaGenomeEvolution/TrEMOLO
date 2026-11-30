@@ -61,14 +61,20 @@ for line in befile:
     end     = int(line.split("\t")[2])
     name    = line.split("\t")[3]
     size    = int(line.split("\t")[4])
-    bed_seq = line.split("\t")[5]
+    bed_seq = line.rstrip("\r\n").split("\t")[5]
+    is_insertion = name.split(":")[1] == "<INS>"
 
     read_name = 'unknown'
 
     #print("NAME: ", name)
     number_read_support = 1
-    for read in bamfile.fetch(chrom, max(start-args.fetch_window, 0),
-                              min(start+args.fetch_window, bamfile.get_reference_length(chrom))):
+    # Only reads carrying an insertion contain the inserted bases. For a
+    # deletion the explicit VCF reference allele supplies the sequence.
+    reads = ()
+    if is_insertion:
+        reads = bamfile.fetch(chrom, max(start - args.fetch_window, 0),
+                              min(start + args.fetch_window, bamfile.get_reference_length(chrom)))
+    for read in reads:
         start_query     = read.query_alignment_start
         reference_start = read.reference_start
         seq             = read.seq
@@ -123,7 +129,7 @@ for line in befile:
         # Sniffles 2 may have constructed it from several reads.
         metadata = alignment_metadata(sequence_origin="vcf_reported")
         provenance.writerow((name + ":0", name.split(":")[4], ".", "vcf_reported", *(metadata[key] for key in ALIGNMENT_COLUMNS)))
-    if args.insertion_fasta is not None:
+    if args.insertion_fasta is not None and is_insertion:
         args.insertion_fasta.write('>' + name + ':0\n' + bed_seq.strip() + '\n')
 
 if args.insertion_fasta is not None:

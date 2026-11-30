@@ -59,6 +59,23 @@ class BuildTeInfosTests(unittest.TestCase):
         path.write_text(text)
         return path
 
+    def test_deletion_does_not_use_empty_site_tsd_or_size(self):
+        from build_quarto_report import normalize_event_type
+        with tempfile.TemporaryDirectory() as directory:
+            args = self.fixture(Path(directory))
+            args.insider_deletion_bed.write_text("chr1\t100\t100\troo|d1\t+\n")
+            args.insider_deletion_combine.write_text(
+                "header\nroo\td1:+:DELETION::ref:10-60:+\t99\t99\t49\n")
+            args.insider_tsd.write_text("roo|d1\tATAT\t98\t0\tflanks\n")
+            build(args)
+            rows = [row.split("\t") for row in args.output.read_text().splitlines()[1:]]
+            deletion = next(row for row in rows if row[3] == "roo|d1")
+            self.assertEqual((deletion[5], deletion[8], deletion[9]), ("NONE", "49", "100"))
+            insertion = next(row for row in rows if row[3] == "roo|sniffles.INS.1")
+            self.assertEqual(insertion[-1], "INS_DEL")
+            self.assertEqual(normalize_event_type(insertion[-1]), "insertion")
+            self.assertEqual(normalize_event_type(deletion[-1]), "deletion")
+
     def fixture(self, root):
         empty_header = "sseqid\tqseqid\tpident\tsize_per\tsize_el\n"
         args = SimpleNamespace(

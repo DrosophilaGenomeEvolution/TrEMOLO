@@ -282,11 +282,11 @@ def render_outsider_rows(args):
         ):
             event_type += "_DEL"
 
-        tsd_row = tsds.get(identifier)
+        tsd_row = None if event_type.startswith("DEL") else tsds.get(identifier)
         if tsd_row is None:
             tsd = "NONE"
             sniffles_row = source_tables[0].get(identifier)
-            te_size = sniffles_row[6] if sniffles_row is not None else "NONE"
+            te_size = sniffles_row[4] if sniffles_row is not None else "NONE"
             new_position = position["start"]
         else:
             tsd = tsd_row[1]
@@ -383,7 +383,7 @@ def render_insider_source(
         event_type = qseqid_fields[2]
 
         tsd_row = tsds.get(identifier)
-        if tsd_row is None:
+        if tsd_row is None or event_type.capitalize() in CONTRACTION_TYPES:
             tsd = "NONE"
             te_size = call[4] or "NONE"
             new_position = position["start"]

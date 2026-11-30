@@ -319,7 +319,7 @@ rule extract_outsider_sniffles_sequences:
         python3 {params.extract_script:q} {params.options} --caller {params.caller:q} -c {params.chrom:q} \
             {input.vcf:q} {output.raw:q} > {log:q} 2>&1
         awk 'BEGIN {{OFS="\t"}} substr($0,1,1)==">" {{split($0,a,":"); header=substr(a[1],2) OFS a[3] OFS a[4] OFS substr($0,2); next}} {{print header,length($0),$0}}' \
-            {output.raw:q} | awk '/INS|DEL/' > {output.variants:q}
+            {output.raw:q} | awk '{{split($4,header,":"); if (header[2]=="<INS>" || header[2]=="<DEL>") print}}' > {output.variants:q}
         trm_step "Recovering read insertions at VCF events and recording their provenance"
         python3 {params.reads_script:q} -r {output.read_counts:q} \
             --max_distance {params.match_window} --fetch-window {params.fetch_window} \
@@ -744,7 +744,7 @@ rule merge_outsider_te_evidence:
         """
         source {WORKFLOW_LOG_HELPER:q}
         trm_begin merge_outsider_te_evidence "OUTSIDER: merging TE evidence channels" {WORKDIR:q} {log:q}
-        set -eu
+        set -euo pipefail
         trm_step "Filtering chromosome names and clustering the four evidence channels"
         mkdir -p {OUTSIDER_MERGE_DIR} {WORKDIR}/INTERNAL
         : > {output.sniffles_cluster:q}
@@ -760,9 +760,14 @@ rule merge_outsider_te_evidence:
 
         if test -s {input.sniffles:q}; then
             bedtools sort -i {input.sniffles:q} | python3 {input.chromosome_filter:q} --regex {params.chrom:q} \
-                | bedtools cluster -d {params.cluster_distance} \
-                | awk 'BEGIN {{te=""; cluster=""}} {{split($4,a,"|"); if (cluster==$7 && a[1]==te) {{te=a[1]; cluster=$7}} else {{print; te=a[1]; cluster=$7}}}}' \
-                | cut -f 1-6 > {output.sniffles_cluster:q}
+                | awk -v distance={params.cluster_distance} '
+                    $1 != chrom {{delete ends; chrom=$1}}
+                    {{
+                        split($4, label, "|"); split(label[2], event, ".")
+                        key=label[1] SUBSEP event[2]
+                        if (!(key in ends) || $2 > ends[key]+distance) print
+                        if (!(key in ends) || $3 > ends[key]) ends[key]=$3
+                    }}' > {output.sniffles_cluster:q}
         fi
         if test -s {input.direct:q}; then
             bedtools sort -i {input.direct:q} | python3 {input.chromosome_filter:q} --regex {params.chrom:q} \
@@ -772,12 +777,12 @@ rule merge_outsider_te_evidence:
         fi
         if test -s {output.direct_cluster:q} && test -s {output.sniffles_cluster:q}; then
             bedtools window -a {output.direct_cluster:q} -b {output.sniffles_cluster:q} -w {params.match_window} \
-                | awk '{{split($4,a,"|"); split($10,b,"|"); if (a[1]==b[1]) print $4}}' \
+                | awk '{{split($4,a,"|"); split($10,b,"|"); split(b[2],event,"."); if (a[1]==b[1] && event[2]=="INS") print $4}}' \
                 | sort -u > {output.direct_ids:q}
         fi
         if test -s {output.direct_cluster:q}; then
-            grep -w -v -f {output.direct_ids:q} {output.direct_cluster:q} \
-                > {output.direct_only:q} || true
+            awk 'FILENAME==ARGV[1] {{excluded[$0]=1; next}} !($4 in excluded)' {output.direct_ids:q} {output.direct_cluster:q} \
+                > {output.direct_only:q}
         fi
 
         if test -s {input.soft:q}; then
@@ -788,7 +793,7 @@ rule merge_outsider_te_evidence:
         fi
         if test -s {output.soft_cluster:q} && test -s {output.sniffles_cluster:q}; then
             bedtools window -a {output.soft_cluster:q} -b {output.sniffles_cluster:q} -w {params.match_window} \
-                | awk '{{split($4,a,"|"); split($10,b,"|"); if (a[1]==b[1]) print $4}}' \
+                | awk '{{split($4,a,"|"); split($10,b,"|"); split(b[2],event,"."); if (a[1]==b[1] && event[2]=="INS") print $4}}' \
                 | sort -u > {output.soft_ids:q}
         fi
         if test -s {output.soft_cluster:q} && test -s {output.direct_cluster:q}; then
@@ -797,8 +802,8 @@ rule merge_outsider_te_evidence:
                 | sort -u >> {output.soft_ids:q}
         fi
         if test -s {output.soft_cluster:q}; then
-            grep -w -v -f {output.soft_ids:q} {output.soft_cluster:q} \
-                > {output.soft_only:q} || true
+            awk 'FILENAME==ARGV[1] {{excluded[$0]=1; next}} !($4 in excluded)' {output.soft_ids:q} {output.soft_cluster:q} \
+                > {output.soft_only:q}
         fi
 
         if test -s {input.hard:q}; then
@@ -809,7 +814,7 @@ rule merge_outsider_te_evidence:
         fi
         if test -s {output.hard_cluster:q} && test -s {output.sniffles_cluster:q}; then
             bedtools window -a {output.hard_cluster:q} -b {output.sniffles_cluster:q} -w {params.match_window} \
-                | awk '{{split($4,a,"|"); split($10,b,"|"); if (a[1]==b[1]) print $4}}' \
+                | awk '{{split($4,a,"|"); split($10,b,"|"); split(b[2],event,"."); if (a[1]==b[1] && event[2]=="INS") print $4}}' \
                 | sort -u > {output.hard_ids:q}
         fi
         if test -s {output.hard_cluster:q} && test -s {output.direct_cluster:q}; then
@@ -823,8 +828,8 @@ rule merge_outsider_te_evidence:
                 | sort -u >> {output.hard_ids:q}
         fi
         if test -s {output.hard_cluster:q}; then
-            grep -w -v -f {output.hard_ids:q} {output.hard_cluster:q} \
-                | python3 {input.chromosome_filter:q} --regex {params.chrom:q} > {output.hard_only:q} || true
+            awk 'FILENAME==ARGV[1] {{excluded[$0]=1; next}} !($4 in excluded)' {output.hard_ids:q} {output.hard_cluster:q} \
+                | python3 {input.chromosome_filter:q} --regex {params.chrom:q} > {output.hard_only:q}
         fi
 
         trm_step "Combining retained evidence into the OUTSIDER call table"

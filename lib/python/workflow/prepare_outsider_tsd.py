@@ -130,7 +130,7 @@ def select_candidates(
     sniffles_ids = [
         row[1]
         for row in read_rows(sniffles_filtered, skip_header=True)
-        if len(row) > 1
+        if len(row) > 1 and ":<INS>:" in row[1]
     ]
 
     merged_ids = set()

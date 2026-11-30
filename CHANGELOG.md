@@ -4,6 +4,12 @@
 
 Proposed beta; no publication date or release tag assigned.
 
+- Keep OUTSIDER insertions and deletions separate during evidence merging.
+  Both Sniffles adapters now honor the default deletion exclusion. When enabled,
+  explicit deletion alleles supply their own sequence. INSIDER deletion sizes
+  use the classified TE alignment. The report treats INS_DEL as an insertion
+  overlapping a deletion. Rerun from a fresh directory to regenerate results.
+
 - Automatically decompress gzip FASTQ inputs during preparation when OUTSIDER
   clipped-read analysis requires random-access indexing; preserve source files
   and record the preparation method in the input manifest.

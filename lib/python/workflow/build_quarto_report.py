@@ -98,9 +98,11 @@ def classify_source(tremolo_id: str) -> str:
 
 def normalize_event_type(event_type: str) -> str:
     upper = event_type.upper()
+    if upper.endswith("_DEL"):
+        upper = upper[:-4]
     if "DEL" in upper or "CONTRACTION" in upper:
         return "deletion"
-    if "INS" in upper or "EXPANSION" in upper or "HARD" in upper:
+    if "INS" in upper or "EXPANSION" in upper or upper in {"HARD", "SOFT"}:
         return "insertion"
     return "other"
 
