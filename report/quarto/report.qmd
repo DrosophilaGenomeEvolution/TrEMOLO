@@ -205,6 +205,8 @@ ranks, are not inferred from MAPQ, and do not change TE selection or frequencies
 
 ## Ambiguous variable TE calls
 
+Can different TE families occur at the same locus? Use this table to inspect competing family assignments for one event. The **Nearby-call candidates** table below also lists families from separately reported calls with nearby breakpoints. Establishing distinct alleles requires evidence that distinguishes their sequences at that locus.
+
 Only reported INSIDER/OUTSIDER events with at least two distinct TE labels belong in this table. Sequence provenance distinguishes competing annotations on one query, hits on separate query regions, and evidence from different insertion sequences or reads. These are descriptions of raw alignment evidence, not confirmed alleles, components or SWAPs. Sequence differences can include read errors. VCF-reported alleles have no assigned read identity and may be consensus sequences.
 
 Fraction is the candidate's evidence count divided by the sum of candidate counts
