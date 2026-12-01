@@ -363,4 +363,4 @@ from Oxford Nanopore**, Cells 9, 1776 (2020),
 [doi:10.3390/cells9081776](https://doi.org/10.3390/cells9081776).
 [Paper datasets](https://dataverse.ird.fr/dataverse/tremolo_data).
 
-✨ The developer reviewed and verified the AI-generated portions of this project.
+✨ AI assistance began with the v3 rewrite. The developer reviewed and verified the AI-generated content.
