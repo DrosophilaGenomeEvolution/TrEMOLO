@@ -316,7 +316,13 @@ singularity exec TrEMOLO-3.simg python3 TrEMOLO/lib/python/locus/build_te_gfa.py
   --output work_v3_test/GFA
 ```
 
-Open `GFA/summary.html` to inspect represented and excluded calls. Supported
+The exported GFA is compatible with the [SaVanache](https://forge.ird.fr/diade/savanache/savanache) full-GFA format. Its format checker accepts the two-chromosome test graph. See the [SaVanache indexing and visualization limits](docs/te-gfa.md) for the scope of validation.
+
+![SaVanache v0.5.1 showing the dm6 reference and three synthetic TrEMOLO paths on chromosome arm 2L](images/savanache-dm6-2L.png)
+
+*The three levels indicate that at least one locus on 2L has three candidate TE families in this graph. At loci with fewer alternatives, higher levels repeat the last available family.*
+
+Open `work_v3_test/GFA/summary.html` to inspect represented and excluded calls. Supported
 OUTSIDER insertions become alternatives on synthetic, unphased walks. Defaults
 are 80% identity, 80% TE coverage and 100 aligned bp; they are independent of
 pipeline thresholds. Only chromosomes present in the input BED are exported by
