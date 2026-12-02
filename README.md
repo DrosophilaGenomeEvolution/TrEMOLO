@@ -8,8 +8,7 @@ TrEMOLO detects TE-associated variation using long reads and genome assemblies.
 INSIDER compares assemblies; OUTSIDER maps reads to an assembly to identify
 variation within the sequenced sample or population.
 
-**Current development version: `3.0.0-beta.1`.** This is a proposed beta release;
-no release tag or new downloadable image is published by this documentation.
+**Current development version: `3.0.0-beta.1`.**
 The supported entry point is `workflow/Snakefile`. Read the
 [beta release notes](docs/release-notes-functional-candidate.md) before migrating
 from 2.x: corrected evidence extraction and integration intentionally change
@@ -35,23 +34,37 @@ git clone https://github.com/DrosophilaGenomeEvolution/TrEMOLO.git
 
 Stay in this directory for the next two steps.
 
-### 2. Build the container image
+### 2. Download the container image
 
-Use an image built from the current [Singularity recipe](Singularity).
-The local development image is named `TrEMOLO-3.simg`; that filename
-alone does not establish its version. The old 2.5.4b download is a legacy image
-and is not the recommended environment for this beta. If you already have a
-current `TrEMOLO-3.simg` in this directory, skip to step 3.
+[Download TrEMOLO-3.simg from IRD (4.37 GB)](https://drive.ird.fr/public.php/dav/files/GEoYriypzaPYW6i)
+and save it as `TrEMOLO-3.simg` alongside the `TrEMOLO/` directory.
+From a terminal, you can download it with:
+
+```bash
+curl -fL -C - -o TrEMOLO-3.simg https://drive.ird.fr/public.php/dav/files/GEoYriypzaPYW6i
+```
+
+Verify the downloaded image before running the example. The command should print
+`TrEMOLO-3.simg: OK`.
+
+```bash
+echo '30d76b50770ddd407d6f5bba74986d60c3bb4e17d0901d845e54c0964fce684a  TrEMOLO-3.simg' | sha256sum -c -
+```
+
+MD5: `f11a609ec753059c496d39f6322a071c`.
+
+<details>
+<summary>Optional: build the image from the Singularity recipe</summary>
 
 > [!WARNING]
-> Building the image with the command below requires root privileges through
-> `sudo` and Internet access to download dependencies. If you cannot use `sudo`
-> on your cluster, ask your administrator for a current image. Running TrEMOLO
-> with an existing image does not require `sudo`.
+> Building the image requires root privileges through `sudo` and Internet access.
+> Downloading and running the prebuilt image requires no root privileges.
 
 ```bash
 sudo singularity build TrEMOLO-3.simg TrEMOLO/Singularity
 ```
+
+</details>
 
 ### 3. Run the bundled example
 

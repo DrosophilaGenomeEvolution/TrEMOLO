@@ -1,7 +1,12 @@
 # TrEMOLO 3.0.0-beta.1 — proposed release
 
-Status: beta release preparation; validation updated 2026-11-10. These notes do not publish a tag,
-GitHub release or downloadable image. `VERSION` contains `3.0.0-beta.1`.
+Status: beta release preparation; validation updated 2026-11-10. `VERSION` contains `3.0.0-beta.1`.
+
+[Download the beta container from IRD (TrEMOLO-3.simg, 4.37 GB)](https://drive.ird.fr/public.php/dav/files/GEoYriypzaPYW6i)
+
+- SHA-256: `30d76b50770ddd407d6f5bba74986d60c3bb4e17d0901d845e54c0964fce684a`
+- MD5: `f11a609ec753059c496d39f6322a071c`
+
 
 The major version reflects the migrated workflow/report interfaces and
 intentional changes to scientific outputs since 2.x. The beta suffix signals
