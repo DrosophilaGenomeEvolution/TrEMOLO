@@ -1,0 +1,320 @@
+{
+  "masked_insertion": [
+    "chr1:100-100",
+    "event.INS.1",
+    "roo",
+    "1",
+    "0",
+    "3",
+    "1",
+    "3",
+    "33.3333",
+    "33.3333",
+    "INS"
+  ],
+  "chain_cluster": {
+    "input": "chr1\t100\t101\troo|sniffles.INS.1\t1\t+\nchr1\t190\t191\troo|sniffles.INS.2\t1\t+\nchr1\t280\t281\troo|sniffles.INS.3\t1\t+\n",
+    "clustered": "chr1\t100\t101\troo|sniffles.INS.1\t1\t+\t1\nchr1\t190\t191\troo|sniffles.INS.2\t1\t+\t1\nchr1\t280\t281\troo|sniffles.INS.3\t1\t+\t1\n",
+    "retained": "chr1\t100\t101\troo|sniffles.INS.1\t1\t+\t1\n"
+  },
+  "mixed_types": {
+    "input": "chr1\t100\t101\troo|sniffles.INS.1\t1\t+\nchr1\t190\t1190\troo|sniffles.DEL.2\t1000\t+\n",
+    "clustered": "chr1\t100\t101\troo|sniffles.INS.1\t1\t+\t1\nchr1\t190\t1190\troo|sniffles.DEL.2\t1000\t+\t1\n",
+    "retained": "chr1\t100\t101\troo|sniffles.INS.1\t1\t+\t1\n"
+  },
+  "sniffles1_default_del_extraction": ">chr1:<DEL>:100:110:sniffles.DEL.1:2:PRECISE\nACCCCCCCCCC\n",
+  "sniffles2_default_del_extraction": "",
+  "existing_run": {
+    "path": "../work_v3_test",
+    "version": {
+      "version": "3.0.0-beta.1",
+      "commit": "39f91cac490edf07251a18727f6e10ee4709b832",
+      "dirty": true
+    },
+    "insider_calls": 377,
+    "insider_deletion_contraction_calls": 176,
+    "missing_deletion_frequency": 176,
+    "zero_deletion_te_size": 7,
+    "small_deletion_te_size_examples": [
+      {
+        "#chrom": "X_RaGOO_RaGOO",
+        "start": "3236699",
+        "end": "3236699",
+        "TE|ID": "17.6|Assemblytics_w_689",
+        "strand": "+",
+        "TSD": "ATATA",
+        "pident": "98.943",
+        "psize_TE": "100.8",
+        "SIZE_TE": "3",
+        "NEW_POS": "3236687",
+        "FREQ": "NONE",
+        "FREQ_WITH_CLIPPED": "INSIDER",
+        "SV_SIZE": "7935",
+        "ID_TrEMOLO": "TE_ID_INSIDER.98797.DELETION",
+        "TYPE": "DELETION"
+      },
+      {
+        "#chrom": "X_RaGOO_RaGOO",
+        "start": "10072386",
+        "end": "10072386",
+        "TE|ID": "297|Assemblytics_w_973",
+        "strand": "+",
+        "TSD": "ATATATATAT",
+        "pident": "99.172",
+        "psize_TE": "100.0",
+        "SIZE_TE": "0",
+        "NEW_POS": "10072376",
+        "FREQ": "NONE",
+        "FREQ_WITH_CLIPPED": "INSIDER",
+        "SV_SIZE": "7000",
+        "ID_TrEMOLO": "TE_ID_INSIDER.22772.DELETION",
+        "TYPE": "DELETION"
+      },
+      {
+        "#chrom": "2L_RaGOO_RaGOO",
+        "start": "12148561",
+        "end": "12148561",
+        "TE|ID": "297|Assemblytics_w_247",
+        "strand": "+",
+        "TSD": "ATATA",
+        "pident": "99.172",
+        "psize_TE": "100.0",
+        "SIZE_TE": "4",
+        "NEW_POS": "12148547",
+        "FREQ": "NONE",
+        "FREQ_WITH_CLIPPED": "INSIDER",
+        "SV_SIZE": "6999",
+        "ID_TrEMOLO": "TE_ID_INSIDER.70527.DELETION",
+        "TYPE": "DELETION"
+      }
+    ]
+  },
+  "raw_insertion_dispersion": {
+    "clusters": 176,
+    "nonzero_span": 59,
+    "span_over_50bp": 18,
+    "largest": [
+      {
+        "cluster": "86",
+        "n_records": 90,
+        "n_reads": 55,
+        "start_min": 22714885,
+        "start_max": 22715496,
+        "span_bp": 611,
+        "representative": 22714885,
+        "max_shift_bp": 611,
+        "median_start": 22715138.5,
+        "mad_bp": 96.5
+      },
+      {
+        "cluster": "88",
+        "n_records": 27,
+        "n_reads": 20,
+        "start_min": 22715801,
+        "start_max": 22716097,
+        "span_bp": 296,
+        "representative": 22715801,
+        "max_shift_bp": 296,
+        "median_start": 22715934,
+        "mad_bp": 69
+      },
+      {
+        "cluster": "89",
+        "n_records": 28,
+        "n_reads": 26,
+        "start_min": 22716162,
+        "start_max": 22716405,
+        "span_bp": 243,
+        "representative": 22716162,
+        "max_shift_bp": 243,
+        "median_start": 22716328.5,
+        "mad_bp": 37.5
+      },
+      {
+        "cluster": "147",
+        "n_records": 15,
+        "n_reads": 6,
+        "start_min": 22784069,
+        "start_max": 22784309,
+        "span_bp": 240,
+        "representative": 22784069,
+        "max_shift_bp": 240,
+        "median_start": 22784214,
+        "mad_bp": 80
+      },
+      {
+        "cluster": "145",
+        "n_records": 9,
+        "n_reads": 4,
+        "start_min": 22783655,
+        "start_max": 22783867,
+        "span_bp": 212,
+        "representative": 22783655,
+        "max_shift_bp": 212,
+        "median_start": 22783740,
+        "mad_bp": 46
+      }
+    ]
+  },
+  "existing_evidence_conflicts": {
+    "I": 13,
+    "D": 19,
+    "H": 12,
+    "S": 3
+  },
+  "synthetic_insider_deletion_tsd": [
+    "chrG",
+    "100",
+    "100",
+    "roo|Assemblytics_w_DEL_example",
+    "+",
+    "ATAT",
+    "99",
+    "100",
+    "0",
+    "100",
+    "NONE",
+    "INSIDER",
+    "NONE",
+    "TE_ID_INSIDER.50833.DELETION",
+    "DELETION"
+  ],
+  "ins_del_report_class": "deletion",
+  "insider_negative_frequency_example": [
+    "chr1",
+    "100",
+    "2",
+    "3",
+    "-1",
+    "-50.0000",
+    "roo",
+    "roo|evt"
+  ],
+  "insider_wrong_side_deletion_example": "chr1\t100\t200\troo|evt\t1",
+  "deletion_size_trace": {
+    "te_infos": {
+      "#chrom": "X_RaGOO_RaGOO",
+      "start": "10072386",
+      "end": "10072386",
+      "TE|ID": "297|Assemblytics_w_973",
+      "strand": "+",
+      "TSD": "ATATATATAT",
+      "pident": "99.172",
+      "psize_TE": "100.0",
+      "SIZE_TE": "0",
+      "NEW_POS": "10072376",
+      "FREQ": "NONE",
+      "FREQ_WITH_CLIPPED": "INSIDER",
+      "SV_SIZE": "7000",
+      "ID_TrEMOLO": "TE_ID_INSIDER.22772.DELETION",
+      "TYPE": "DELETION"
+    },
+    "combined_call": {
+      "sseqid": "297",
+      "qseqid": "Assemblytics_w_973:+:DELETION::X:10525121-10532121:+",
+      "grain_pident": "99.172",
+      "size_per": "100.0",
+      "size_el": "6995",
+      "qstart": "5",
+      "qend": "7000",
+      "sstart": "1",
+      "send": "6995"
+    },
+    "deletion_bed": [
+      "X_RaGOO_RaGOO\t10072386\t10072386\t297|Assemblytics_w_973\t+"
+    ],
+    "tsd": [
+      "297|Assemblytics_w_973\tATATATATAT\t10072376\t0\t0:X_RaGOO_RaGOO:10072376-10072386:297|Assemblytics_w_973"
+    ]
+  },
+  "deduplicated_raw_insertion_dispersion": {
+    "clusters": 176,
+    "span_over_50bp": 15,
+    "largest": [
+      {
+        "cluster": "86",
+        "unique_reads": 55,
+        "span_bp": 611
+      },
+      {
+        "cluster": "88",
+        "unique_reads": 20,
+        "span_bp": 296
+      },
+      {
+        "cluster": "89",
+        "unique_reads": 26,
+        "span_bp": 243
+      }
+    ]
+  },
+  "insider_wrong_side_real_bam": "chr1\t200\t300\troo|evt\t1",
+  "masked_insertion_real_bam": {
+    "evidence": [
+      {
+        "type": "I",
+        "read": "r1"
+      },
+      {
+        "type": "E",
+        "read": "r1"
+      },
+      {
+        "type": "I",
+        "read": "r2"
+      },
+      {
+        "type": "E",
+        "read": "r3"
+      }
+    ],
+    "frequency_row": [
+      "chr1:150-150",
+      "event.INS.1",
+      "roo",
+      "1",
+      "0",
+      "3",
+      "1",
+      "3",
+      "33.3333",
+      "33.3333",
+      "INS"
+    ]
+  },
+  "audit_source": {
+    "date": "2026-11-13",
+    "head": "770cf4f4667ccecd3e828a1e51b56159380d9589",
+    "dirty": false,
+    "fixture_source_note": "Existing work_v3_test outputs, not a fresh run of this checkout.",
+    "file_sha256": {
+      "workflow/rules/insider_frequency.smk": "78efa84d8096af608007ab42fe95630198f63c0dd380e083ba53367923427d0d",
+      "workflow/rules/insider.smk": "d50d4c5e135cabb9f6d33f21c940ea039f69ecc227606ef0a7604ca021205458",
+      "workflow/rules/outsider_te.smk": "bc92e82b38f4d06eb34dfa7aab48693d29168cd615ff61c1c8f4fb73116f0a9b",
+      "lib/python/workflow/build_te_infos.py": "246eee1c35af14d0b2f8bd7c6ded12d5828b0d11b0fa47900d997e3114ce056e",
+      "lib/python/workflow/summarize_outsider_frequency.py": "f314dce7ad61ebfd536583a18cffcadd4ee5fc04c27b2bb3e0f5a3d4044ae76c",
+      "lib/python/workflow/count_insider_empty_sites.py": "83555fa28197607c6e22616508f5601af087f6089c32a74adee6a606fb457247",
+      "lib/python/workflow/summarize_insider_frequency.py": "d196947910fc5f5272ed0fbfc5eec3b9a524cd0b2d4bec50a6beec871e2ec720",
+      "lib/python/parsing/get_seq_vcf.py": "b889a54ccbc92173cf708af511cc209eb80f554618f36fee0cd42f52b204d328",
+      "lib/python/parsing/sniffles_vcf.py": "7c77e6b659babc996398b00399f7f993328cc73ecaee1323d6855df04a25f7a4"
+    }
+  },
+  "deletion_anchor_extraction": {
+    "sniffles1": {
+      "length": 11,
+      "sequence": "ACCCCCCCCCC"
+    },
+    "sniffles2": {
+      "length": 10,
+      "sequence": "CCCCCCCCCC"
+    }
+  },
+  "deletion_read_extractor": {
+    "query_ids": [
+      "chr1:<DEL>:150:250:sniffles.DEL.demo:1:PRECISE:1",
+      "chr1:<DEL>:150:250:sniffles.DEL.demo:1:PRECISE:2",
+      "chr1:<DEL>:150:250:sniffles.DEL.demo:1:PRECISE:0"
+    ],
+    "sequence_origins": "Two read sequences from CIGAR I operations plus the VCF deletion sequence; BAM contains no CIGAR D operation."
+  }
+}

@@ -30,6 +30,7 @@
 
 ## Release and validation
 
+- [Grouping, frequency and deletion methodology audit (2026-11-13)](methodology-audit-2026-11-13.md)
 - [3.0.0-beta.1 proposed release notes](release-notes-functional-candidate.md)
 - [Regression commands](../tests/regression/README.md)
 - [Real-run reproducibility records](real-run-regression.md)
