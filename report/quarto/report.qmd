@@ -37,24 +37,51 @@ lang: en
 <noscript><p class="trm-warning">This report needs JavaScript to display its interactive figures and call table.</p></noscript>
 ```
 
+```{=html}
+<details id="trm-call-filters" class="trm-panel trm-sticky-filters">
+  <summary id="trm-call-filter-summary">Filter TE calls <span id="trm-filter-count" aria-live="polite"></span></summary>
+  <div class="trm-sticky-filters-body">
+    <p class="trm-caption trm-caption-left">Views labelled “Uses TE filters” follow this selection. Views labelled “Independent of TE filters” use their own data or controls.</p>
+    <div class="trm-filter-grid">
+      <label>Source<select id="trm-filter-source"></select></label>
+      <label>Event type<select id="trm-filter-type"></select></label>
+      <label>Chromosome<select id="trm-filter-chrom"></select></label>
+      <label>TE family<select id="trm-filter-family"></select></label>
+      <label>TSD<select id="trm-filter-tsd"><option value="">All</option><option value="present">Confirmed</option><option value="missing">Not reported</option></select></label>
+      <label>Frequency<select id="trm-filter-frequency"><option value="">All</option><option value="present">Available</option><option value="missing">Unavailable</option></select></label>
+      <label class="trm-search-label">Search<input id="trm-filter-search" type="search" placeholder="family, event ID, TrEMOLO ID…"></label>
+    </div>
+    <div class="trm-toolbar">
+      <span class="trm-spacer"></span>
+      <button id="trm-reset-filters" type="button" class="trm-button trm-button-secondary">Reset</button>
+      <button id="trm-download-calls" type="button" class="trm-button">Download filtered TSV</button>
+    </div>
+  </div>
+</details>
+```
+
 # Overview
 
 ```{=html}
+<p class="trm-view-scope"><a class="trm-filter-scope" href="#trm-call-filters">Uses TE filters</a></p>
 <div id="trm-summary-cards" class="trm-card-grid" aria-live="polite"></div>
 ```
 
 ```{=html}
 <section class="trm-panel">
-  <div class="trm-panel-heading"><div><p class="trm-kicker">Detection channels</p><h3>Reported TE calls by detector</h3></div><a class="trm-help-link" href="report-help.html#counts" target="_blank" rel="noopener">Help · counting units ↗</a></div>
+  <div class="trm-panel-heading"><div><p class="trm-kicker">Detection channels</p><h3>Reported TE calls by detector</h3><a class="trm-filter-scope" href="#trm-call-filters">Uses TE filters</a></div><a class="trm-help-link" href="report-help.html#counts" target="_blank" rel="noopener">Help · counting units ↗</a></div>
   <p id="trm-detector-note" class="trm-caption trm-caption-left"></p>
   <div class="trm-table-wrap"><table class="trm-table"><thead><tr><th>Detector</th><th>Insertions</th><th>Deletions</th><th>SOFT</th><th>HARD</th><th>Other</th><th>Total</th></tr></thead><tbody id="trm-detector-table-body"></tbody></table></div>
+</section>
+<section class="trm-panel">
+  <div class="trm-panel-heading"><div><h3>Raw Sniffles structural variants</h3><span class="trm-filter-scope trm-filter-independent">Independent of TE filters</span></div></div>
   <div id="trm-raw-sv-summary" class="trm-card-grid trm-raw-sv-summary"></div>
 </section>
 ```
 
 ```{=html}
 <section id="trm-integration-section" class="trm-panel" hidden>
-  <div class="trm-panel-heading"><div><p class="trm-kicker">Population genome</p><h3>OUTSIDER integration</h3></div></div>
+  <div class="trm-panel-heading"><div><p class="trm-kicker">Population genome</p><h3>OUTSIDER integration</h3><span class="trm-filter-scope trm-filter-independent">Independent of TE filters</span></div></div>
   <p id="trm-integration-summary"></p>
   <p class="trm-caption trm-caption-left">Only INS events are added. Alternatives at the same site are concatenated to represent the population.</p>
   <ul id="trm-integration-rejections" hidden></ul>
@@ -62,16 +89,17 @@ lang: en
 <div class="trm-grid trm-grid-2">
   <section class="trm-panel">
     <div class="trm-panel-heading">
-      <div><p class="trm-kicker">Abundance</p><h3>Most represented TE families</h3></div>
+      <div><p class="trm-kicker">Abundance</p><h3>Most represented TE families</h3><a class="trm-filter-scope" href="#trm-call-filters">Uses TE filters</a></div>
       <span class="trm-caption">top 25 in the current selection</span>
     </div>
     <div id="trm-family-chart" class="trm-chart"></div>
   </section>
   <section class="trm-panel">
     <div class="trm-panel-heading">
-      <div><p class="trm-kicker">Allele evidence</p><h3>Estimated frequency</h3></div>
+      <div><p class="trm-kicker">Allele evidence</p><h3>Estimated frequency</h3><a class="trm-filter-scope" href="#trm-call-filters">Uses TE filters</a></div>
       <span class="trm-caption">preferred clipped-read estimate when present</span>
     </div>
+    <p id="trm-frequency-note" class="trm-caption trm-caption-left"></p>
     <div id="trm-frequency-chart" class="trm-chart"></div>
   </section>
 </div>
@@ -80,7 +108,7 @@ lang: en
 ```{=html}
 <section class="trm-panel">
   <div class="trm-panel-heading">
-    <div><p class="trm-kicker">Genome</p><h3>Call positions by chromosome</h3><a class="trm-help-link" href="report-help.html#chromosomes" target="_blank" rel="noopener">Help · chromosome lengths ↗</a></div>
+    <div><p class="trm-kicker">Genome</p><h3>Call positions by chromosome</h3><a class="trm-filter-scope" href="#trm-call-filters">Uses TE filters</a><a class="trm-help-link" href="report-help.html#chromosomes" target="_blank" rel="noopener">Help · chromosome lengths ↗</a></div>
     <span class="trm-caption">shared base-pair scale · chromosome lengths shown in Mb</span>
   </div>
   <p class="trm-caption trm-caption-left">Bar lengths reflect chromosome size on the same scale. Hover a bar or size label for the exact length in bp. Dashed bars indicate an unknown reference length and show only the observed span.</p>
@@ -93,14 +121,14 @@ lang: en
   <div class="trm-panel-heading trm-frequency-position-heading">
     <div>
       <p class="trm-kicker">Allele landscape</p>
-      <h3>Frequency by genomic position and event type</h3>
+      <h3>Frequency by genomic position and event type</h3><a class="trm-filter-scope" href="#trm-call-filters">Uses TE filters</a>
     </div>
     <label class="trm-chart-control">
       Chromosome
       <select id="trm-frequency-position-chrom" aria-label="Chromosome displayed in the frequency-by-position plot"></select>
     </label>
   </div>
-  <p class="trm-caption trm-caption-left">x: position in base pairs · y: displayed frequency (%) · color: legacy event type</p>
+  <p class="trm-caption trm-caption-left">x: position in base pairs · y: displayed frequency (%) · color: legacy event type. Points require a frequency estimate. OUTSIDER DEL values estimate TE presence.</p>
   <div id="trm-frequency-position-legend" class="trm-plot-legend" aria-label="Event type legend"></div>
   <div id="trm-frequency-position-chart" class="trm-chart trm-frequency-position-chart"></div>
 </section>
@@ -109,7 +137,7 @@ lang: en
 ```{=html}
 <section class="trm-panel">
   <div class="trm-panel-heading">
-    <div><p class="trm-kicker">Read support</p><h3>Frequency versus local depth</h3><a class="trm-help-link" href="report-help.html#frequency" target="_blank" rel="noopener">Help · frequency & depth ↗</a></div>
+    <div><p class="trm-kicker">Read support</p><h3>Frequency versus local depth</h3><a class="trm-filter-scope" href="#trm-call-filters">Uses TE filters</a><a class="trm-help-link" href="report-help.html#frequency" target="_blank" rel="noopener">Help · frequency & depth ↗</a></div>
   </div>
   <div class="trm-depth-controls">
     <label class="trm-chart-control">Depth axis
@@ -122,7 +150,7 @@ lang: en
       <input id="trm-depth-frequency-guide" type="number" min="0" max="100" step="1" value="50">
     </label>
   </div>
-  <p class="trm-caption trm-caption-left">x: depth used by the frequency estimate · y: displayed TE frequency (%). All call filters apply. Hover or focus a point for counts, source and position.</p>
+  <p class="trm-caption trm-caption-left">x: depth used by the frequency estimate · y: displayed TE frequency (%). OUTSIDER DEL values estimate TE presence. Hover or focus a point for counts, source and position.</p>
   <div id="trm-depth-legend" class="trm-legend" aria-label="Frequency-depth evidence source legend">
     <span><i class="trm-dot trm-outsider" aria-hidden="true"></i>OUTSIDER</span>
     <span><i class="trm-dot trm-insider" aria-hidden="true"></i>INSIDER</span>
@@ -135,7 +163,7 @@ lang: en
 
 ```{=html}
 <section class="trm-panel">
-  <div class="trm-panel-heading"><div><p class="trm-kicker">Genome windows</p><h3>Calls per genomic window</h3></div><a class="trm-help-link" href="report-help.html#heatmap" target="_blank" rel="noopener">Help · colours & filters ↗</a></div>
+  <div class="trm-panel-heading"><div><p class="trm-kicker">Genome windows</p><h3>Calls per genomic window</h3><a class="trm-filter-scope" href="#trm-call-filters">Uses TE filters</a></div><a class="trm-help-link" href="report-help.html#heatmap" target="_blank" rel="noopener">Help · colours & filters ↗</a></div>
   <label class="trm-chart-control">Window width
     <select id="trm-heatmap-window"><option value="100000">100 kb</option><option value="500000">500 kb</option><option value="1000000" selected>1 Mb</option><option value="5000000">5 Mb</option></select>
   </label>
@@ -150,27 +178,7 @@ lang: en
 
 # Explore calls
 
-The filters below update the call charts and the call table. Downloading exports the current selection as a TSV file without modifying the pipeline outputs.
-
-```{=html}
-<section class="trm-panel trm-filter-panel">
-  <div class="trm-filter-grid">
-    <label>Source<select id="trm-filter-source"></select></label>
-    <label>Event type<select id="trm-filter-type"></select></label>
-    <label>Chromosome<select id="trm-filter-chrom"></select></label>
-    <label>TE family<select id="trm-filter-family"></select></label>
-    <label>TSD<select id="trm-filter-tsd"><option value="">All</option><option value="present">Confirmed</option><option value="missing">Not found</option></select></label>
-    <label>Frequency<select id="trm-filter-frequency"><option value="">All</option><option value="present">Available</option><option value="missing">Unavailable</option></select></label>
-    <label class="trm-search-label">Search<input id="trm-filter-search" type="search" placeholder="family, event ID, TrEMOLO ID…"></label>
-  </div>
-  <div class="trm-toolbar">
-    <strong id="trm-filter-count">0 calls</strong>
-    <span class="trm-spacer"></span>
-    <button id="trm-reset-filters" type="button" class="trm-button trm-button-secondary">Reset</button>
-    <button id="trm-download-calls" type="button" class="trm-button">Download filtered TSV</button>
-  </div>
-</section>
-```
+[Uses TE filters](#trm-call-filters){.trm-filter-scope}. The filter menu exports the current selection as TSV.
 
 [Help: source alignment flags and evidence fractions](report-help.html#provenance){target="_blank"}
 
@@ -186,7 +194,7 @@ source alignment (`not applicable`); INSIDER assembly calls are also not applica
 ranks, are not inferred from MAPQ, and do not change TE selection or frequencies.
 
 ```{=html}
-<div class="trm-table-wrap">
+<div id="trm-call-table" class="trm-table-wrap">
   <table class="trm-table">
     <thead><tr>
       <th>Source</th><th>Chromosome</th><th>Position</th><th>TE family</th>
@@ -204,6 +212,8 @@ ranks, are not inferred from MAPQ, and do not change TE selection or frequencies
 </div>
 
 ## Ambiguous variable TE calls
+
+[Independent of TE filters]{.trm-filter-scope .trm-filter-independent}
 
 Can different TE families occur at the same locus? Use this table to inspect competing family assignments for one event. The **Nearby-call candidates** table below also lists families from separately reported calls with nearby breakpoints. Establishing distinct alleles requires evidence that distinguishes their sequences at that locus.
 
@@ -244,7 +254,7 @@ Durations are measured wall times for individual workflow jobs. Jobs can run con
 ```{=html}
 <section class="trm-panel">
   <div class="trm-panel-heading">
-    <div><p class="trm-kicker">Performance</p><h3>Duration by workflow step</h3></div>
+    <div><p class="trm-kicker">Performance</p><h3>Duration by workflow step</h3><span class="trm-filter-scope trm-filter-independent">Independent of TE filters</span></div>
     <label class="trm-chart-control">Branch<select id="trm-timing-branch"></select></label>
     <label class="trm-chart-control">Order<select id="trm-timing-order"><option value="duration">Longest first</option><option value="step">Step name</option></select></label>
   </div>
@@ -259,17 +269,19 @@ Durations are measured wall times for individual workflow jobs. Jobs can run con
 ```{=html}
 <div class="trm-grid trm-grid-2">
   <section class="trm-panel">
-    <div class="trm-panel-heading"><div><p class="trm-kicker">Breakpoints</p><h3>TSD evidence</h3></div></div>
+    <div class="trm-panel-heading"><div><p class="trm-kicker">Breakpoints</p><h3>TSD evidence</h3><a class="trm-filter-scope" href="#trm-call-filters">Uses TE filters</a></div></div>
     <div id="trm-tsd-summary" class="trm-chart"></div>
   </section>
   <section class="trm-panel">
-    <div class="trm-panel-heading"><div><p class="trm-kicker">Orientation</p><h3>Sense and antisense calls</h3></div></div>
+    <div class="trm-panel-heading"><div><p class="trm-kicker">Orientation</p><h3>Sense and antisense calls</h3><a class="trm-filter-scope" href="#trm-call-filters">Uses TE filters</a></div></div>
     <div id="trm-strand-summary" class="trm-chart"></div>
   </section>
 </div>
 ```
 
 ## Nearby-call candidates
+
+[Independent of TE filters]{.trm-filter-scope .trm-filter-independent}
 
 This view exposes calls whose breakpoint anchors fall within the configured window. It is deliberately labelled **candidate proximity**, not a resolved biological locus: TE family is never used as locus identity, and proximity alone cannot prove alternative, nested or composite alleles.
 
@@ -285,6 +297,8 @@ This view exposes calls whose breakpoint anchors fall within the configured wind
 
 # Resident TE catalog
 
+[Independent of TE filters]{.trm-filter-scope .trm-filter-independent}
+
 This section is independent from INSIDER/OUTSIDER variant calls. It describes copies already present in each assembly selected by `TE_GENOME`, preserves alternative TE assignments at an ambiguous genomic interval, and exposes the current thresholds for calibration.
 
 ```{=html}
@@ -295,7 +309,7 @@ This section is independent from INSIDER/OUTSIDER variant calls. It describes co
 
   <section class="trm-panel">
     <div class="trm-panel-heading">
-      <div><p class="trm-kicker">Threshold laboratory</p><h3>Coverage × identity classification</h3><a class="trm-help-link" href="report-help.html#coverage" target="_blank" rel="noopener">Help · full_length & partial ↗</a></div>
+      <div><p class="trm-kicker">Threshold laboratory</p><h3>Coverage × identity classification</h3><span class="trm-filter-scope trm-filter-independent">Independent of TE filters</span><a class="trm-help-link" href="report-help.html#coverage" target="_blank" rel="noopener">Help · full_length & partial ↗</a></div>
       <span class="trm-caption">interactive preview only; pipeline files are unchanged</span>
     </div>
     <div class="trm-resident-controls">
@@ -314,18 +328,18 @@ This section is independent from INSIDER/OUTSIDER variant calls. It describes co
 
   <div class="trm-grid trm-grid-2">
     <section class="trm-panel">
-      <div class="trm-panel-heading"><div><p class="trm-kicker">Discovery</p><h3>Fragments retained and rejected</h3><a class="trm-help-link" href="report-help.html#discovery" target="_blank" rel="noopener">Help · accepted fragments ↗</a></div></div>
+      <div class="trm-panel-heading"><div><p class="trm-kicker">Discovery</p><h3>Fragments retained and rejected</h3><span class="trm-filter-scope trm-filter-independent">Independent of TE filters</span><a class="trm-help-link" href="report-help.html#discovery" target="_blank" rel="noopener">Help · accepted fragments ↗</a></div></div>
       <div id="trm-resident-fragment-summary" class="trm-chart"></div>
     </section>
     <section class="trm-panel">
-      <div class="trm-panel-heading"><div><p class="trm-kicker">Structure</p><h3>Provisional copy relations</h3><a class="trm-help-link" href="report-help.html#structure" target="_blank" rel="noopener">Help · relation types ↗</a></div></div>
+      <div class="trm-panel-heading"><div><p class="trm-kicker">Structure</p><h3>Provisional copy relations</h3><span class="trm-filter-scope trm-filter-independent">Independent of TE filters</span><a class="trm-help-link" href="report-help.html#structure" target="_blank" rel="noopener">Help · relation types ↗</a></div></div>
       <p class="trm-caption trm-caption-left">All reported relations · fixed baseline, before additional preview thresholds.</p>
       <div id="trm-resident-relation-summary" class="trm-chart"></div>
     </section>
   </div>
 
   <section class="trm-panel">
-    <div class="trm-panel-heading"><div><p class="trm-kicker">Structure preview</p><h3>Relations after identity & coverage thresholds</h3></div><a class="trm-help-link" href="report-help.html#structure" target="_blank" rel="noopener">Help · threshold meaning ↗</a></div>
+    <div class="trm-panel-heading"><div><p class="trm-kicker">Structure preview</p><h3>Relations after identity & coverage thresholds</h3><span class="trm-filter-scope trm-filter-independent">Independent of TE filters</span></div><a class="trm-help-link" href="report-help.html#structure" target="_blank" rel="noopener">Help · threshold meaning ↗</a></div>
     <div class="trm-structure-controls">
       <label>Minimum primary-match identity <output id="trm-structure-identity-value">0%</output><input id="trm-structure-identity" type="range" min="0" max="100" step="1" value="0"></label>
       <label>Minimum consensus coverage <output id="trm-structure-coverage-value">0%</output><input id="trm-structure-coverage" type="range" min="0" max="100" step="1" value="0"></label>
@@ -336,7 +350,7 @@ This section is independent from INSIDER/OUTSIDER variant calls. It describes co
   </section>
 
   <section class="trm-panel trm-filter-panel">
-    <div class="trm-panel-heading"><div><p class="trm-kicker">Multi-TE assignments</p><h3>Ambiguous resident copies</h3></div></div>
+    <div class="trm-panel-heading"><div><p class="trm-kicker">Multi-TE assignments</p><h3>Ambiguous resident copies</h3><span class="trm-filter-scope trm-filter-independent">Independent of TE filters</span></div></div>
     <div class="trm-filter-grid trm-resident-filter-grid">
       <label>Target<select id="trm-resident-filter-target"></select></label>
       <label>Chromosome<select id="trm-resident-filter-chrom"></select></label>
@@ -370,11 +384,11 @@ This section is independent from INSIDER/OUTSIDER variant calls. It describes co
 ```{=html}
 <div class="trm-grid trm-grid-2">
   <section class="trm-panel">
-    <div class="trm-panel-heading"><div><p class="trm-kicker">Long reads</p><h3>Mapping summary</h3></div></div>
+    <div class="trm-panel-heading"><div><p class="trm-kicker">Long reads</p><h3>Mapping summary</h3><span class="trm-filter-scope trm-filter-independent">Independent of TE filters</span></div></div>
     <div id="trm-mapping-stats"></div>
   </section>
   <section class="trm-panel">
-    <div class="trm-panel-heading"><div><p class="trm-kicker">Structural variants</p><h3>OUTSIDER caller output</h3></div></div>
+    <div class="trm-panel-heading"><div><p class="trm-kicker">Structural variants</p><h3>OUTSIDER caller output</h3><span class="trm-filter-scope trm-filter-independent">Independent of TE filters</span></div></div>
     <div id="trm-sv-summary"></div>
   </section>
 </div>

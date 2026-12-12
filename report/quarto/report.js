@@ -16,6 +16,7 @@
     candidateEvidenceByGroup.get(item.candidate_group_id).push(item);
   });
   const PAGE_SIZE = 50;
+  const EVENT_GROUPS = ["Insertions", "Deletions", "SOFT", "HARD", "Other"];
   const ambiguousState = { page: 0 };
   const EVENT_TYPE_COLORS = [
     "#087f78", "#6f5bd3", "#ed8a3b", "#c44f70", "#3d7db7",
@@ -120,8 +121,35 @@
   }
 
   function initializeFilters() {
+    const filterMenu = $("trm-call-filters");
+    const filterSummary = $("trm-call-filter-summary");
+    document.querySelectorAll('a[href="#trm-call-filters"]').forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        filterMenu.open = true;
+        filterSummary.focus();
+      });
+    });
     selectOptions($("trm-filter-source"), unique("source"), "All sources");
-    selectOptions($("trm-filter-type"), unique("event_type"), "All event types");
+    const typeSelector = $("trm-filter-type");
+    selectOptions(typeSelector, [], "All event types");
+    const groups = document.createElement("optgroup");
+    groups.label = "Event groups";
+    EVENT_GROUPS.forEach((group) => {
+      const option = document.createElement("option");
+      option.value = `group:${group}`;
+      option.textContent = group === "Deletions" ? "Deletions and contractions" : group;
+      groups.appendChild(option);
+    });
+    const exactTypes = document.createElement("optgroup");
+    exactTypes.label = "Exact reported types";
+    unique("event_type").forEach((type) => {
+      const option = document.createElement("option");
+      option.value = type;
+      option.textContent = type;
+      exactTypes.appendChild(option);
+    });
+    typeSelector.append(groups, exactTypes);
     selectOptions($("trm-filter-chrom"), unique("chrom"), "All chromosomes");
     selectOptions($("trm-filter-family"), unique("family"), "All TE families");
     ["source", "type", "chrom", "family", "tsd", "frequency"].forEach((key) => {
@@ -153,7 +181,7 @@
     const search = $("trm-filter-search").value.trim().toLocaleLowerCase();
     state.filtered = calls.filter((call) => {
       if (source && call.source !== source) return false;
-      if (type && call.event_type !== type) return false;
+      if (type && type !== call.event_type && type !== `group:${detectorEvent(call)}`) return false;
       if (chrom && call.chrom !== chrom) return false;
       if (family && call.family !== family) return false;
       if (tsd === "present" && call.tsd === null) return false;
@@ -206,8 +234,11 @@
     const frequency = selected.filter((call) => call.display_frequency !== null);
     const insider = selected.filter((call) => call.source === "INSIDER").length;
     const outsider = selected.filter((call) => call.source === "OUTSIDER").length;
+    const deletions = selected.filter((call) => call.event_class === "deletion").length;
+    const deletionsWithFrequency = frequency.filter((call) => call.event_class === "deletion").length;
     target.append(
       summaryCard("Detected calls", formatInteger.format(selected.length), `${insider} INSIDER · ${outsider} OUTSIDER`),
+      summaryCard("Deletions and contractions", formatInteger.format(deletions), `${formatInteger.format(deletionsWithFrequency)} with a frequency estimate`),
       summaryCard("TE families", formatInteger.format(families), "distinct family labels"),
       summaryCard("Chromosomes", formatInteger.format(chromosomes), "with at least one selected call"),
       summaryCard("TSD confirmed", formatInteger.format(tsd), selected.length ? `${(100 * tsd / selected.length).toFixed(1)}% of calls` : "no selected calls"),
@@ -265,6 +296,7 @@
   function renderFrequencyChart() {
     const target = $("trm-frequency-chart");
     const values = state.filtered.map((call) => call.display_frequency).filter((value) => value !== null);
+    $("trm-frequency-note").textContent = `${formatInteger.format(values.length)} of ${formatInteger.format(state.filtered.length)} selected calls have a frequency estimate. OUTSIDER DEL values estimate TE presence.`;
     if (!values.length) return emptyChart(target, "No frequency estimate in the current selection");
     const bins = Array(10).fill(0);
     values.forEach((value) => {
@@ -547,8 +579,8 @@
     const type = String(call.event_type || "").toUpperCase();
     if (type.startsWith("SOFT")) return "SOFT";
     if (type.startsWith("HARD")) return "HARD";
-    if (type.startsWith("INS") || type.includes("EXPANSION")) return "Insertions";
-    if (type.startsWith("DEL") || type.includes("CONTRACTION")) return "Deletions";
+    if (call.event_class === "insertion") return "Insertions";
+    if (call.event_class === "deletion") return "Deletions";
     return "Other";
   }
 
@@ -569,15 +601,18 @@
     body.replaceChildren();
     ["Sniffles", "TrEMOLO", "Assemblytics", "Other / unknown"].forEach((detector) => {
       const all = baseline.get(detector);
-      if (!all) return;
+      if (!all && !(detector === "Sniffles" && data.sv_counts_available)) return;
       const row = document.createElement("tr");
       appendTextCell(row, detector);
-      ["Insertions", "Deletions", "SOFT", "HARD", "Other", "Total"].forEach((kind) => {
-        appendTextCell(row, `${formatInteger.format((selected.get(detector) || {})[kind] || 0)} / ${formatInteger.format(all[kind])}`);
+      [...EVENT_GROUPS, "Total"].forEach((kind) => {
+        appendTextCell(row, `${formatInteger.format(selected.get(detector)?.[kind] || 0)} / ${formatInteger.format(all?.[kind] || 0)}`);
       });
       body.appendChild(row);
     });
-    $("trm-detector-note").textContent = `${formatInteger.format(state.filtered.length)} selected / ${formatInteger.format(calls.length)} reported TE calls. Each cell shows selected / all; final call rows, not unique loci. SOFT/HARD channels are separate from insertion/deletion columns.`;
+    $("trm-detector-note").textContent = `${formatInteger.format(state.filtered.length)} selected / ${formatInteger.format(calls.length)} reported TE calls. Each cell counts selected / all rows from TE_INFOS.bed. Deletions include contractions. SOFT and HARD have separate columns.`;
+  }
+
+  function renderRawSvSummary() {
     const raw = $("trm-raw-sv-summary");
     raw.replaceChildren();
     if (!data.sv_counts_available) {
@@ -585,8 +620,11 @@
     } else {
       const counts = data.sv_counts || {};
       const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
-      raw.append(summaryCard("Raw Sniffles VCF", formatInteger.format(total), "all SV records before TE annotation; independent of call filters"),
-        summaryCard("Raw INS / DEL", `${formatInteger.format(counts.INS || 0)} / ${formatInteger.format(counts.DEL || 0)}`, "Do not add raw SV counts to reported TE calls"));
+      raw.append(
+        summaryCard("All raw SV records", formatInteger.format(total), "before TE annotation"),
+        summaryCard("Raw insertions (INS)", formatInteger.format(counts.INS || 0), "Sniffles VCF records"),
+        summaryCard("Raw deletions (DEL)", formatInteger.format(counts.DEL || 0), "Sniffles VCF records")
+      );
     }
   }
 
@@ -819,7 +857,7 @@
     const confirmed = state.filtered.filter((call) => call.tsd !== null).length;
     renderSimpleBars("trm-tsd-summary", [
       { label: "Confirmed", value: confirmed, className: "trm-bar-neutral" },
-      { label: "Not found", value: state.filtered.length - confirmed, className: "trm-bar-missing" },
+      { label: "Not reported", value: state.filtered.length - confirmed, className: "trm-bar-missing" },
     ]);
     const strands = { "+": 0, "-": 0, ".": 0 };
     state.filtered.forEach((call) => { strands[call.strand] = (strands[call.strand] || 0) + 1; });
@@ -881,7 +919,7 @@
   function changePage(delta) {
     state.page += delta;
     renderTable();
-    document.querySelector(".trm-table-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("trm-call-table").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function downloadCalls() {
@@ -1078,7 +1116,7 @@
 
     const sv = $("trm-sv-summary");
     if (Object.keys(data.sv_counts).length) sv.replaceChildren(keyValues(data.sv_counts));
-    else emptyChart(sv, "OUTSIDER structural-variant calls are not available");
+    else emptyChart(sv, data.sv_counts_available ? "The Sniffles VCF contains no variant records" : "OUTSIDER structural-variant calls are not available");
 
     const provenance = $("trm-provenance");
     provenance.replaceChildren();
@@ -1442,6 +1480,7 @@
   $("trm-report-subtitle").textContent = `${sourceText} · ${data.summary.calls} reported calls · data schema ${data.schema_version}`;
   initializeFilters();
   renderSelection();
+  renderRawSvSummary();
   renderProximity();
   $("trm-ambiguous-page-previous").addEventListener("click", () => {
     ambiguousState.page -= 1;

@@ -30,6 +30,7 @@ body {
 }
 
 #quarto-content { max-width: 1680px; }
+html { scroll-padding-top: 4.5rem; }
 
 .trm-hero {
   display: flex;
@@ -56,6 +57,7 @@ body {
 .trm-outsider { background: var(--trm-outsider); }
 
 .trm-card-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+#trm-summary-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .trm-card, .trm-panel {
   border: 1px solid var(--trm-line);
   background: var(--trm-panel);
@@ -137,6 +139,47 @@ body {
   width: 100%; border: 1px solid var(--trm-line); border-radius: 0.55rem; padding: 0.55rem 0.65rem;
   background: var(--bs-body-bg); color: var(--bs-body-color); font-size: 0.82rem;
 }
+.trm-sticky-filters {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 0;
+  background: var(--bs-body-bg);
+}
+.trm-sticky-filters > summary {
+  padding: 0.65rem 1rem;
+  color: var(--trm-ink);
+  font-weight: 750;
+  cursor: pointer;
+}
+#trm-filter-count {
+  margin-left: 0.5rem;
+  color: var(--trm-muted);
+  font-size: 0.78rem;
+}
+.trm-sticky-filters-body {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--trm-line);
+  max-height: 45vh;
+  overflow: auto;
+}
+.trm-sticky-filters .trm-filter-grid { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); }
+.trm-sticky-filters .trm-search-label { grid-column: 1 / -1; }
+.trm-sticky-filters label { min-width: 0; }
+.trm-filter-scope {
+  display: inline-block;
+  margin-top: 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--trm-ink);
+  background: var(--trm-soft);
+  border: 1px solid var(--trm-line);
+  border-left: 3px solid var(--trm-teal);
+  border-radius: 0.3rem;
+  padding: 0.1rem 0.4rem;
+}
+.trm-filter-independent { border-left-color: var(--trm-missing); }
+.trm-view-scope { margin-bottom: 0.55rem; }
 .trm-search-label { grid-column: span 2; }
 .trm-toolbar { display: flex; align-items: center; gap: 0.7rem; margin-top: 1rem; }
 .trm-spacer { flex: 1; }
@@ -181,6 +224,7 @@ body {
   .trm-hero { align-items: start; flex-direction: column; padding: 1.25rem; }
   .trm-card-grid, .trm-grid-2 { grid-template-columns: 1fr; }
   .trm-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #trm-summary-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .trm-filter-grid { grid-template-columns: repeat(2, minmax(7rem, 1fr)); }
   .trm-search-label { grid-column: span 2; }
   .trm-toolbar { flex-wrap: wrap; }
