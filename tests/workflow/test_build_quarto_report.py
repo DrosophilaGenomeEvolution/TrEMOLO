@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "lib/python/workflow"))
 from build_quarto_report import (  # noqa: E402
     build_resident_te_data,
     build_report_data,
+    normalize_event_type,
     proximity_groups,
     read_ambiguous_call_candidates,
     read_te_infos,
@@ -32,6 +33,18 @@ HEADER = (
 
 
 class BuildQuartoReportTests(unittest.TestCase):
+    def test_event_class_keeps_deletions_and_deletion_context_distinct(self):
+        examples = {
+            "DEL": "deletion", "<DEL>": "deletion", "DEL_DEL": "deletion",
+            "DELETION": "deletion", "Repeat_contraction": "deletion",
+            "Tandem_contraction": "deletion", "INS_DEL": "insertion",
+            "SOFT_DEL": "insertion", "Tandem_expansion": "insertion",
+            "UNDEFINED_DEL": "other",
+        }
+        for event_type, expected in examples.items():
+            with self.subTest(event_type=event_type):
+                self.assertEqual(normalize_event_type(event_type), expected)
+
     def test_call_alignment_summary_preserves_mixed_query_statuses_and_unknowns(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

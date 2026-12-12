@@ -97,12 +97,14 @@ def classify_source(tremolo_id: str) -> str:
 
 
 def normalize_event_type(event_type: str) -> str:
-    upper = event_type.upper()
+    # OUTSIDER appends _DEL to flag overlap with an INSIDER deletion.
+    upper = event_type.strip().upper()
     if upper.endswith("_DEL"):
         upper = upper[:-4]
-    if "DEL" in upper or "CONTRACTION" in upper:
+    upper = upper.strip("<>")
+    if upper in {"DEL", "DELETION", "REPEAT_CONTRACTION", "TANDEM_CONTRACTION"}:
         return "deletion"
-    if "INS" in upper or "EXPANSION" in upper or upper in {"HARD", "SOFT"}:
+    if upper in {"INS", "INSERTION", "REPEAT_EXPANSION", "TANDEM_EXPANSION", "HARD", "SOFT"}:
         return "insertion"
     return "other"
 
